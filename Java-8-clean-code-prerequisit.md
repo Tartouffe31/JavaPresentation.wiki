@@ -133,7 +133,8 @@ public class Application{
  
     private List<User> getValidUsers() {
         return users.stream()
-                .filter(user -> user.isValid()) //Cette lambda peut être remplacé
+                // This lambda can be replaced
+                .filter(user -> user.isValid())
                 .collect(Collectors.toList());
     }
 }
@@ -158,8 +159,9 @@ public class Application{
  
     private List<User> getValidUsers() {
         return users.stream()
-                .filter(User::isValid) //Par cette method reference
-                .collect(Collectors.toList());
+                    // By this method reference
+                    .filter(User::isValid)
+                    .collect(Collectors.toList());
     }
 }
 ```
@@ -205,7 +207,8 @@ public class Application{
      
     private List<UserDto> getValidUserDto(){
         return getValidUsers().stream
-                .map(validUser -> UserUtility.toDto(validUser)) //Cette lambda peut être remplacé
+                // This lambda can be replaced
+                .map(validUser -> UserUtility.toDto(validUser))
                 .collect(Collectors.toList());
     }
 }
@@ -246,8 +249,9 @@ public class Application{
      
     private List<UserDto> getValidUserDto(){
         return getValidUsers().stream
-                .map(UserUtility::toDto) //par cette method reference
-                .collect(Collectors.toList());
+                              // By this method reference
+                              .map(UserUtility::toDto)
+                              .collect(Collectors.toList());
     }
 }
 ```
@@ -307,7 +311,8 @@ public class Application{
      
     public void storeIn(DB db){
         getValidUserDto().stream()
-            forEach(validUserDto -> db.store(validUserDto)); //Cette lambda peut être remplacé
+                         // This lambda can be replaced
+                         .forEach(validUserDto -> db.store(validUserDto));
     }
 }
 ```
@@ -360,7 +365,8 @@ public class Application{
      
     public void storeIn(DB db){
         getValidUserDto().stream()
-            forEach(db::store); //Par cette method reference
+                         // By this method reference
+                         .forEach(db::store);
     }
 }
 ```
