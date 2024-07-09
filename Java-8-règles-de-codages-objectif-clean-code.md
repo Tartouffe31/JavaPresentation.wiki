@@ -409,4 +409,20 @@ FOO
 # Clean code (The 10 commandments)
 To avoid the traps described above, some rules need to be applied
 
-## 1° commandment
+## 1° commandment: You shall name evry change of type
+
+## 2° commandment: You shall name evry lambda
+
+## 2° commandment: You shall use Optional.empty()
+
+## 2° commandment: You shall not have <s>nullable</s> Optional parameter
+
+## 2° commandment: You shall use Optional.orElseGet() for the alternative flows
+
+## 2° commandment: You shall use Optional.orElse() for default values
+
+## 2° commandment: You shall not inherit but delegate instead
+
+## 2° commandment: You shall not use switch case with default
+
+## 2° commandment: terminal operation are code smell
