@@ -2,6 +2,7 @@
 ## Readability
 <table><tr>
 <td>
+
 ```java
 public List<UserDto> mapValidUser(List<User> users){
     List<UserDto> dtos = new ArrayList<>();
@@ -23,8 +24,10 @@ public UserDto toDto(User user){
     return dto;
 }
 ```
+
 </td>
 <td>
+
 ```java
 public List<UserDto> mapValidUser(List<User> users){
     return users.stream()
@@ -41,4 +44,355 @@ public UserDto toDto(User user){
     return dto;
 }
 ```
+
+</td></tr></table>
+
+## Re-usability & Testability
+<table><tr>
+<td>
+
+```java
+public static List<Apple> getGreenApples(List<Apple> apples){
+    List<Apple> result = new ArrayList<>();
+     
+    for (Apple apple : apples){
+        if("Green".equals(apple.getColor()){
+            result.add(apple);
+        }
+    }
+ 
+    return result;
+}
+ 
+public static List<Apple> getRedApples(List<Apple> apples){
+    List<Apple> result = new ArrayList<>();
+     
+    for (Apple apple : apples){
+        if("Red".equals(apple.getColor()){
+            result.add(apple);
+        }
+    }
+ 
+    return result;
+}
+```
+
+</td>
+<td>
+
+```java
+public static List<Apple> filterApples(List<Apple> apples, Predicate<Apple> p) {
+    return inventory.stream()
+            .filter(p)
+            .collect(Collectors.toList());
+}
+ 
+filterApples(inventory, Apple::isGreen);
+filterApples(inventory, Apple::isRed);
+```
+
+</td></tr></table>
+## NPE! No more!
+<table><tr>
+<td>
+
+Here we have to test if the object is null before calling the method
+
+```java
+public Integer getDiscountLine(Customer customer){
+    if (customer.getMemberCard() != null){
+        return getApplicableDiscountPercentage(customer.getMemberCard());
+    }
+    return 0;
+}
+ 
+private int getApplicableDiscountPercentage(MemberCard memberCard) {
+    if(memberCard.getFidelityPoint >= 100) {
+        return 10;
+    }
+    if(memberCard.getFidelityPoint >= 50) {
+        return 5;
+    }
+    return 0;
+}
+ 
+public Customer {
+    private MemberCard memberCard;
+ 
+    public MemberCard getMemberCard(){
+        return memberCard;
+    }
+}
+```
+
+</td>
+<td>
+
+Here we call the method only if the object is present inside the Optional
+
+```java
+public Integer getDiscountLine(Customer customer){
+    return customer.getMemberCard()
+            .map(memberCard -> getApplicableDiscountPercentage(memberCard)
+            .orElse(0);
+}
+ 
+private int getApplicableDiscountPercentage(MemberCard memberCard) {
+    if(memberCard.getFidelityPoint >= 100) {
+        return 10;
+    }
+    if(memberCard.getFidelityPoint >= 50) {
+        return 5;
+    }
+    return 0;
+}
+ 
+public Customer {
+    private MemberCard memberCard;
+ 
+    public Optional<MemberCard> getMemberCard(){
+        return Optional.ofNullable(memberCard);
+    }
+}
+```
+
+</td></tr></table>
+At the same time this allow to reduce the cognitive complexity.
+
+## Sonar "<s>Refactor this method to reduce its Cognitive Complexity from 62 to the 15 allowed</s>"
+As seen earlier we can reduce the cognitive complexity thanks to Optionals. But the stream can help too:
+<table><tr>
+<td>
+
+Cognitive Complexity 21!
+
+```java
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    List<Product> product = new ArrayList<>();
+    Map<OrderLine, Integer> productCounts = new HashMap<>();
+    for(Order order : orders){
+        LocalDateTime creationDate = order.getCreationDate();
+        if(creation.isAfter(LocalDateTime.now().minusYears(1))){
+            List<OrderLine> orderLines = order.getOrderLines();
+            for(OrderLine orderLine : orderLines){
+                if(productCounts.containsKey(orderLine){
+                    productCounts
+                        .replace(orderLine,
+                            productCounts.get(orderLine), 
+                            productCounts.get(orderLine)
+                            + orderLine.getItemCouunt());
+                } else {
+                    productCounts.put(orderLine, orderLine.getItemCount());
+                }
+            }
+        }
+    }
+    Set<Entry<OrderLine, Integer>> entrySet = productCounts.entrySet();
+    for(Entry<OrderLine, Integer> entry : entrySet){
+        if(entry.getValue >= 10){
+            OrderLine p = entry.getKey();
+            if(!p.isDeleted()){
+                if(!productRepo.getHiddenProductIds().contains(p.getId())){
+                    product.add(p);
+                }
+            }
+        }
+    }
+    return product;
+}
+```
+
+</td>
+<td>
+
+No more Sonar warning
+
+```java
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    return orders.stream()
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                     Collectors.summingInt(OrderLine::getItemCount)))
+            .entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+            .filter(p -> !p.isDeleted())
+            .filter(p -> !productRepo.getHiddenProductIds()
+                                     .contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td></tr></table>
+As well as the lambda:
+<table><tr>
+<td>
+
+In order to avoid building a string uselessly we check if the log level is correct(which is check again in the log method).
+
+```java
+if(LOGGER.isDebugEnabled()){
+    LOGGER.debug("message" + variableToDisplay);
+}
+ 
+public void log(LogLevel level, Object message, Throwable t){
+    if(level.ordinal() <= getLevel().ordinal()){
+        String output = message == null ? null : message.toString();
+        ...
+}
+```
+
+</td>
+<td>
+
+Here the string is build at the messageSupplier.get() call.
+
+```java
+LOGGER.debug(() -> "message" + variableToDisplay);
+ 
+public void log(LogLevel level, Supplier<String> messageSupplier, Throwable t){
+    if(level.ordinal() <= getLevel().ordinal()){
+        String output = message == null ? null : messageSupplier.get();
+        ...
+}
+```
+
+</td></tr></table>
+
+# Traps
+## Readability &#128578;
+<table><tr>
+<td>
+
+```java
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    return orders.stream()
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
+            .entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+            .filter(p -> !p.isDeleted())
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+The biggest issue here is the fact that we can't tell the type of each line.
+
+</td>
+<td>
+
+```java
+private Map<Product, Integer> getProducCount(List<Order> orders){
+    return orders.stream()
+            .filter(this::orderWasCreatedDuringThePreviousYear)
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)));
+}
+ 
+private Stram<Product> getFrequentProductOverTheLastYear(List<Order> orders){
+    Predicate<Entry<Product, Integer>> moreThanTenProduct = e -> e.getVAlue() >= 10;
+    return getProductCount(orders)
+            .entryset()
+            .stream()
+            .filter(moreThanTenProduct)
+            .map(Entry::getKey);
+}
+ 
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    List<Long> hiddenProductIds = productRepo.getHiddenProductIds();
+    Predicate<Product> productIsNotHidden = p -> !hiddenProductIds.contains(p.getId());
+    return getFrequentProductsOverTheLastYear(oders)
+            .filter(productIsNotHidden.and(Product::isNotDeleted))
+            .collect(Collectors.toList());
+}
+ 
+private boolean orderWasCreatedDuringThePreviousYear(Order o){
+    LocalDateTime creationDate = o.getCreationDate();
+    return creation.isAfter(LocalDateTime.now().minusYears(1));
+}
+```
+
+To arrive at this result we have applied the rules described below
+
+</td></tr></table>
+
+## "No nullable parameter" compliant code
+If a nullable object is replaced by an optional that can be empty only move the issue.
+```java
+public Integer getDiscountLine(Customer customer){
+    return getApplicableDiscountPercentage(customer.getMemberCard());
+}
+ 
+private int getApplicableDiscountPercentage(Optional<MemberCard> memberCard) {
+    if(memberCard.isEmpty()) {
+        return 0;
+    }
+    ...
+}
+```
+
+## Optional orElse for alternative flow
+<table><tr>
+<td>
+
+```java
+public static main(String[] args){
+    Optional<String> maybeAString = Optional.of("FOO");
+    String s = maybeAString.map(this::runIfPresent)
+                .orElse(runIfEmpty());
+    System.out.println(s);
+}
+ 
+private String runIfPresent(String s){
+    System.out.println("run only if present");
+    return s;
+}
+ 
+private String runIfEmpty(){
+    System.out.println("run only if empty");
+    return "EMPTY";
+}
+```
+
+</td>
+<td>
+
+```java
+public static main(String[] args){
+    Optional<String> maybeAString = Optional.of("FOO");
+    String s = maybeAString.map(this::runIfPresent)
+                .orElseGet(this::runIfEmpty);
+    System.out.println(s);
+}
+ 
+private String runIfPresent(String s){
+    System.out.println("run only if present");
+    return s;
+}
+ 
+private String runIfEmpty(){
+    System.out.println("run only if empty");
+    return "EMPTY";
+}
+```
+
+</td></tr><tr>
+<td>
+
+</td></tr><tr>
+<td>
 </td></tr></table>
