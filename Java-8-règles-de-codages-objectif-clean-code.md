@@ -19,7 +19,9 @@ public List<UserDto> mapValidUser(List<User> users){
 public UserDto toDto(User user){
     UserDto dto = new UserDto();
     dto.setName(user.getName());
-    dto.setFullName(user.getFirstName() + " " + user.getLastName());
+    dto.setFullName(user.getFirstName()
+                    + " " + 
+                    user.getLastName());
      
     return dto;
 }
@@ -39,7 +41,9 @@ public List<UserDto> mapValidUser(List<User> users){
 public UserDto toDto(User user){
     UserDto dto = new UserDto();
     dto.setName(user.getName());
-    dto.setFullName(user.getFirstName() + " " + user.getLastName());
+    dto.setFullName(user.getFirstName()
+                    + " " +
+                    user.getLastName());
      
     return dto;
 }
