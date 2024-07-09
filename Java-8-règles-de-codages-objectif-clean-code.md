@@ -336,7 +336,7 @@ To arrive at this result we have applied the rules described below
 </td></tr></table>
 
 ## "No nullable parameter" compliant code
-If a nullable object is replaced by an optional that can be empty only move the issue.
+An optional that can be empty only move the issue of "nullable parameter".
 ```java
 public Integer getDiscountLine(Customer customer){
     return getApplicableDiscountPercentage(customer.getMemberCard());
@@ -413,16 +413,16 @@ To avoid the traps described above, some rules need to be applied
 
 ## 2° commandment: You shall name evry lambda
 
-## 2° commandment: You shall use Optional.empty()
+## 3° commandment: You shall use Optional.empty()
 
-## 2° commandment: You shall not have <s>nullable</s> Optional parameter
+## 4° commandment: You shall not have <s>nullable</s> Optional parameter
 
-## 2° commandment: You shall use Optional.orElseGet() for the alternative flows
+## 5° commandment: You shall use Optional.orElseGet() for the alternative flows
 
-## 2° commandment: You shall use Optional.orElse() for default values
+## 6° commandment: You shall use Optional.orElse() for default values
 
-## 2° commandment: You shall not inherit but delegate instead
+## 7° commandment: You shall not inherit but delegate instead
 
-## 2° commandment: You shall not use switch case with default
+## 8° commandment: You shall not use switch case with default
 
-## 2° commandment: terminal operation are code smell
+## 9° commandment: terminal operation are code smell
