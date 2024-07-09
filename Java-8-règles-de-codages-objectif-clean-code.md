@@ -1,6 +1,6 @@
 # Advantage
 ## Readability
-<table>
+<table><tr>
 <td>
 ```java
 public List<UserDto> mapValidUser(List<User> users){
@@ -41,5 +41,4 @@ public UserDto toDto(User user){
     return dto;
 }
 ```
-</td>
-</table>
+</td></tr></table>
