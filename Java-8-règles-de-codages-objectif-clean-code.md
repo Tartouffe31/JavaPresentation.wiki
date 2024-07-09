@@ -96,6 +96,7 @@ filterApples(inventory, Apple::isRed);
 ```
 
 </td></tr></table>
+
 ## NPE! No more!
 <table><tr>
 <td>
