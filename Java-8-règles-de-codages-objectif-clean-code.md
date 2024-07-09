@@ -405,3 +405,8 @@ FOO
 run only if present<br>
 FOO
 </td></tr></table>
+
+# Clean code (The 10 commandments)
+To avoid the traps described above, some rules need to be applied
+
+## 1° commandment
