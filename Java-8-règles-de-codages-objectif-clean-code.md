@@ -390,7 +390,13 @@ private String runIfEmpty(){
 }
 ```
 
-</td><tr><th>Result</th><th>Result</th></tr>
+</td></tr><tr><th>Result</th><th>Result</th></tr>
 <tr>
-</td>
-<td></tr></table>
+<td>
+run only if present<br>
+run only if empty<br>
+FOO
+</td><td>
+run only if present<br>
+FOO
+</td></tr></table>
