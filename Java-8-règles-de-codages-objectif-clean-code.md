@@ -409,9 +409,248 @@ FOO
 # Clean code (The 10 commandments)
 To avoid the traps described above, some rules need to be applied
 
-## 1° commandment: You shall name evry change of type
+## 1° commandment: You shall name every change of type
+By extracting streams into variables or methods after a map, flatmap (or collect following map or flatmap), we create self explanatory code.
+<table><tr>
+<td>
 
-## 2° commandment: You shall name evry lambda
+```java
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    return orders.stream()
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
+            .entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+            .filter(p -> !p.isDeleted())
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td>
+<td>
+
+```java
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    Map<Product, Integer> producCounts = orders.stream()
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(p -> !p.isDeleted())
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td></tr></table>
+
+## 2° commandment: You shall name every lambda
+There is multiple ways to name lambdas
+
+### Object methods
+<table><tr>
+<td>
+
+```java
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    Map<Product, Integer> producCounts = orders.stream()
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct, 
+                                           Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(p -> !p.isDeleted())
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td>
+<td>
+
+```java
+//Pour cette lambda on peut créer une méthode dans la classe Product:
+public boolean isNotDeleted(){
+    return !deleted;
+}
+ 
+//Permet ainsi de remplacer la lambda par
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    Map<Product, Integer> producCounts = orders.stream()
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(Product::isNotDeleted) //Lambda nommé
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td></tr></table>
+
+### Private methods
+<table><tr>
+<td>
+
+```java
+public boolean isNotDeleted(){
+    return !deleted;
+}
+
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    Map<Product, Integer> producCounts = orders.stream()
+            //Pour nommer cette lambda
+            .filter(o ->{
+                LocalDateTime creationDate = o.getCreationDate();
+                return creation.isAfter(LocalDateTime.now().minusYears(1));
+            })
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(Product::isNotDeleted)
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td>
+<td>
+
+```java
+//Pour cette lambda on peut créer une méthode dans la classe actuelle:
+private boolean orderWasCreatedDuringThePreviousYear(Order o){
+    LocalDateTime creationDate = o.getCreationDate();
+    return creation.isAfter(LocalDateTime.now().minusYears(1));
+}
+ 
+//Permet ainsi de remplacer la lambda par
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    Map<Product, Integer> producCounts = orders.stream()
+            .filter(this::orderWasCreatedDuringThePreviousYear) //Lambda nommé
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(Product::isNotDeleted)
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
+            .collect(Collectors.toList());
+}
+```
+
+</td></tr></table>
+
+### Variables
+<table><tr>
+<td>
+
+```java
+//Pour cette lambda on peut créer une méthode dans la classe actuelle:
+private boolean orderWasCreatedDuringThePreviousYear(Order o){
+    LocalDateTime creationDate = o.getCreationDate();
+    return creation.isAfter(LocalDateTime.now().minusYears(1));
+}
+ 
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    Map<Product, Integer> producCounts = orders.stream()
+            .filter(this::orderWasCreatedDuringThePreviousYear)
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(e -> e.getVAlue() >= 10)//Pour nommer cette lambda
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(Product::isNotDeleted)
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))//Pour nommer cette lambda
+            .collect(Collectors.toList());
+}
+```
+
+</td>
+<td>
+
+```java
+private boolean orderWasCreatedDuringThePreviousYear(Order o){
+    LocalDateTime creationDate = o.getCreationDate();
+    return creation.isAfter(LocalDateTime.now().minusYears(1));
+}
+ 
+//Pour ces lambda on peut créer une variable (ou deux dans ce cas) dans la méthode actuelle:
+public List<Product> getFrequentOrderedProduct(List<Order> orders){
+    List<Long> hiddenProductIds = productRepo.getHiddenProductIds();
+    Predicate<Product> productIsNotHidden = p -> !hiddenProductIds.contains(p.getId());
+ 
+    Predicate<Entry<Product, Integer>> moreThanTenProduct = e -> e.getVAlue() >= 10;
+ 
+    Map<Product, Integer> producCounts = orders.stream()
+            .filter(this::orderWasCreatedDuringThePreviousYear)
+            .flatMap(o -> o.getOrderLines.stream())
+            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+ 
+    Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
+            .stream()
+            .filter(moreThanTenProduct) //Lambda nommé
+            .map(Entry::getKey)
+ 
+    return frequentProductOverTheLastYear
+            .filter(Product::isNotDeleted)
+            .filter(productIsNotHidden) //Lambda nommé
+            .collect(Collectors.toList());
+}
+```
+
+</td></tr></table>
 
 ## 3° commandment: You shall use Optional.empty()
 
