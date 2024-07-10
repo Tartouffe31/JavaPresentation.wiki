@@ -445,7 +445,8 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
                 return creation.isAfter(LocalDateTime.now().minusYears(1));
             })
             .flatMap(o -> o.getOrderLines.stream())
-            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
  
     Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
             .stream()
@@ -485,7 +486,7 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
             .map(Entry::getKey)
  
     return frequentProductOverTheLastYear
-            .filter(p -> !p.isDeleted())
+            .filter(p -> !p.isDeleted()) //Naming this Lambda
             .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
             .collect(Collectors.toList());
 }
@@ -495,12 +496,11 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
 <td>
 
 ```java
-//Pour cette lambda on peut créer une méthode dans la classe Product:
+//We can create a method in the Product class:
 public boolean isNotDeleted(){
     return !deleted;
 }
- 
-//Permet ainsi de remplacer la lambda par
+
 public List<Product> getFrequentOrderedProduct(List<Order> orders){
     Map<Product, Integer> producCounts = orders.stream()
             .filter(o ->{
@@ -517,7 +517,7 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
             .map(Entry::getKey)
  
     return frequentProductOverTheLastYear
-            .filter(Product::isNotDeleted) //Lambda nommé
+            .filter(Product::isNotDeleted) //Lambda named
             .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
             .collect(Collectors.toList());
 }
@@ -536,7 +536,7 @@ public boolean isNotDeleted(){
 
 public List<Product> getFrequentOrderedProduct(List<Order> orders){
     Map<Product, Integer> producCounts = orders.stream()
-            //Pour nommer cette lambda
+            //Naming this lambda
             .filter(o ->{
                 LocalDateTime creationDate = o.getCreationDate();
                 return creation.isAfter(LocalDateTime.now().minusYears(1));
@@ -561,18 +561,19 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
 <td>
 
 ```java
-//Pour cette lambda on peut créer une méthode dans la classe actuelle:
+//We can create a method in the current class:
 private boolean orderWasCreatedDuringThePreviousYear(Order o){
     LocalDateTime creationDate = o.getCreationDate();
     return creation.isAfter(LocalDateTime.now().minusYears(1));
 }
- 
-//Permet ainsi de remplacer la lambda par
+
 public List<Product> getFrequentOrderedProduct(List<Order> orders){
     Map<Product, Integer> producCounts = orders.stream()
-            .filter(this::orderWasCreatedDuringThePreviousYear) //Lambda nommé
+            //Lambda named
+            .filter(this::orderWasCreatedDuringThePreviousYear)
             .flatMap(o -> o.getOrderLines.stream())
-            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
  
     Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
             .stream()
@@ -593,7 +594,6 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
 <td>
 
 ```java
-//Pour cette lambda on peut créer une méthode dans la classe actuelle:
 private boolean orderWasCreatedDuringThePreviousYear(Order o){
     LocalDateTime creationDate = o.getCreationDate();
     return creation.isAfter(LocalDateTime.now().minusYears(1));
@@ -603,16 +603,19 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
     Map<Product, Integer> producCounts = orders.stream()
             .filter(this::orderWasCreatedDuringThePreviousYear)
             .flatMap(o -> o.getOrderLines.stream())
-            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
  
     Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
             .stream()
-            .filter(e -> e.getVAlue() >= 10)//Pour nommer cette lambda
+            //Naming this lambda
+            .filter(e -> e.getVAlue() >= 10)
             .map(Entry::getKey)
  
     return frequentProductOverTheLastYear
             .filter(Product::isNotDeleted)
-            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))//Pour nommer cette lambda
+            //Naming this lambda
+            .filter(p -> !productRepo.getHiddenProductIds().contains(p.getId()))
             .collect(Collectors.toList());
 }
 ```
@@ -626,7 +629,7 @@ private boolean orderWasCreatedDuringThePreviousYear(Order o){
     return creation.isAfter(LocalDateTime.now().minusYears(1));
 }
  
-//Pour ces lambda on peut créer une variable (ou deux dans ce cas) dans la méthode actuelle:
+//We can create variables in the current method:
 public List<Product> getFrequentOrderedProduct(List<Order> orders){
     List<Long> hiddenProductIds = productRepo.getHiddenProductIds();
     Predicate<Product> productIsNotHidden = p -> !hiddenProductIds.contains(p.getId());
@@ -636,16 +639,19 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
     Map<Product, Integer> producCounts = orders.stream()
             .filter(this::orderWasCreatedDuringThePreviousYear)
             .flatMap(o -> o.getOrderLines.stream())
-            .collect(Collectors.groupongBy(OrderLine::getProduct, Collectors.summingInt(OrderLine::getItemCount)))
+            .collect(Collectors.groupongBy(OrderLine::getProduct,
+                                           Collectors.summingInt(OrderLine::getItemCount)))
  
     Stream<Product> frequentProductOverTheLastYear = productCounts.entryset()
             .stream()
-            .filter(moreThanTenProduct) //Lambda nommé
+            //Lambda named
+            .filter(moreThanTenProduct)
             .map(Entry::getKey)
  
     return frequentProductOverTheLastYear
             .filter(Product::isNotDeleted)
-            .filter(productIsNotHidden) //Lambda nommé
+            //Lambda named
+            .filter(productIsNotHidden)
             .collect(Collectors.toList());
 }
 ```
