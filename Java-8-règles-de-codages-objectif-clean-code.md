@@ -872,8 +872,6 @@ FOO
 <table><tr>
 <td>
 
-Without Optional we call the method passing the object.
-
 ```java
 public abstract class FileExporter {
     public File exportFile(String fileName) {
