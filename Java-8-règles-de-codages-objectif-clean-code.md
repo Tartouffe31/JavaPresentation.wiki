@@ -526,6 +526,7 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
 </td></tr></table>
 
 ### Private methods
+Lambda must be **one liners!**
 <table><tr>
 <td>
 
@@ -658,15 +659,294 @@ public List<Product> getFrequentOrderedProduct(List<Order> orders){
 
 </td></tr></table>
 
+### Enum is  Predicate
+Given
+
+```java
+public class Service {
+    private ServiceStatus status;
+ 
+    public ServiceStatus getStatus(){
+        return status;
+    }
+}
+
+public Enum ServiceStatus{
+    WAITING, RUNNING, STOPPED;
+}
+```
+
+<table><tr>
+<td>
+
+```java
+public static List<Service> getRunningServices(List<Service> services){
+    return services.stream()
+            //Naming this lambda
+            .filter(s -> ServiceStatus.RUNING.equals(s.getStatus()))
+            .collect(Collectors.toList());
+}
+```
+
+</td>
+<td>
+
+```java
+//We can make the enum implement Predicate
+public Enum ServiceStatus implements Predicate<Service>{
+    WAITING, RUNNING, STOPPED;
+ 
+    public boolean test(Service s) {
+        return this.equals(s.getStatus());
+    }
+}
+ 
+public static List<Service> getRunningServices(List<Service> services){
+    return services.stream()
+            //Lambda named
+            .filter(ServiceStatus.RUNNING)
+            .collect(Collectors.toList());
+}
+ 
+public static List<Service> getWaitingOrStoppedServices(List<Service> services){
+    return services.stream()
+            .filter(ServiceStatus.WAITING.or(ServiceStatus.STOPPED))
+            .collect(Collectors.toList());
+}
+```
+
+</td></tr></table>
+
 ## 3° commandment: You shall use Optional.empty()
+Instead of returning a null return an Optional.empty().
+If we can't make it, at least encapsulate the returned value in Optional.ofNullable(object.getValue()).
 
 ## 4° commandment: You shall not have <s>nullable</s> Optional parameter
+<table><tr>
+<td>
+
+Without Optional we call the method passing the object.
+
+```java
+public Integer getDiscountLine(Customer customer){
+    return getApplicableDiscountPercentage(customer.getMemberCard());
+}
+ 
+private int getApplicableDiscountPercentage(Optional<MemberCard> memberCard) {
+    if(memberCard.isEmpty()) {
+        return 0;
+    }
+    if(memberCard.get().getFidelityPoint >= 100) {
+        rreturn 10;
+    }
+    if(memberCard.get().getFidelityPoint >= 50) {
+        rreturn 5;
+    }
+    return 0;
+}
+```
+
+</td>
+<td>
+
+Manipulating Optional the process is reverse and we we call the method only if the object is present inside the Optional.
+
+```java
+public Integer getDiscountLine(Customer customer){
+    return customer.getMemberCard()
+            .map(memberCard -> getApplicableDiscountPercentage(memberCard))
+            .orElse(0);
+}
+ 
+private int getApplicableDiscountPercentage(MemberCard memberCard) {
+    if(memberCard.getFidelityPoint >= 100) {
+        rreturn 10;
+    }
+    if(memberCard.getFidelityPoint >= 50) {
+        rreturn 5;
+    }
+    return 0;
+}
+```
+
+</td></tr></table>
 
 ## 5° commandment: You shall use Optional.orElseGet() for the alternative flows
+<table><tr>
+<td>
+
+Without Optional we call the method passing the object.
+
+```java
+public UserDto getUserByName(String userName){
+    Optional<UserDto> maybeAUser = db.getUser(userName);
+    UserDto user = maybeAString.orElse(runIfEmpty(userName));
+    return user;
+}
+ 
+//If the user is present inside the Optional another is still created
+private String runIfEmpty(String userName){
+    UserDto user = new UserDto(userName);
+    db.create(user);
+    return user;
+}
+```
+
+</td>
+<td>
+
+```java
+public UserDto getUserByName(String userName){
+    Optional<UserDto> maybeAUser = db.getUser(userName);
+    UserDto user = maybeAString.orElseGet(() -> runIfEmpty(userName));
+    return user;
+}
+ 
+//If the user is present inside the Optional we never enter this method
+private String runIfEmpty(String userName){
+    UserDto user = new UserDto(userName);
+    db.create(user);
+    return user;
+}
+```
+
+</td></tr></table>
 
 ## 6° commandment: You shall use Optional.orElse() for default values
+<table><tr>
+<td>
+
+```java
+public static main(String[] args){
+    Optional<String> maybeAString = Optional.of("FOO");
+    String s = maybeAString.map(this::runIfPresent)
+                .orElse(runIfEmpty());
+    System.out.println(s);
+}
+ 
+private String runIfPresent(String s){
+    System.out.println("run only if present");
+    return s;
+}
+ 
+private String runIfEmpty(){
+    System.out.println("run only if empty");
+    return "EMPTY";
+}
+```
+
+</td>
+<td>
+
+```java
+public static main(String[] args){
+    Optional<String> maybeAString = Optional.of("FOO");
+    String s = maybeAString.map(this::runIfPresent)
+                .orElseGet(this::runIfEmpty);
+    System.out.println(s);
+}
+ 
+private String runIfPresent(String s){
+    System.out.println("run only if present");
+    return s;
+}
+ 
+private String runIfEmpty(){
+    System.out.println("run only if empty");
+    return "EMPTY";
+}
+```
+
+</td></tr><tr><th>Result</th><th>Result</th></tr>
+<tr>
+<td>
+run only if present<br>
+run only if empty<br>
+FOO
+</td><td>
+run only if present<br>
+FOO
+</td></tr></table>
 
 ## 7° commandment: You shall not inherit but delegate instead
+<table><tr>
+<td>
+
+Without Optional we call the method passing the object.
+
+```java
+public abstract class FileExporter {
+    public File exportFile(String fileName) {
+        File file = new File("export/" + fileName);
+        try(Writer writer = new FileWriter(file)){
+            writeContent(fileWriter);
+        }
+    }
+     
+    protected abstract void writeContent(Writer writer);
+     
+    public static main(String[] args){
+        OrderExporterWriter orderExporterWriter = new OrderExporterWriter();
+        UserExporterWriter userExporterWriter = new UserExporterWriter();
+  
+        orderExporterWriter.exportFile("order.txt");
+        userExporterWriter.exportFile("user.txt");
+    }
+}
+ 
+public class OrderExporter extends FileExporter {
+    @Override
+    protected void writeContent(Wtriter writer) {
+        writer.write("Order");
+    }
+}
+ 
+public class UserExporterWriter extends FileExporter {
+    @Override
+    protected void writeContent(Wtriter writer) {
+        writer.write("User");
+    }
+}
+```
+
+</td>
+<td>
+
+```java
+public class FileExporter {
+    public File exportFile(String fileName, Consumer<Writer> contentWriter) {
+        File file = new File("export/" + fileName);
+        try(Writer writer = new FileWriter(file)){
+            contentWriter.accept(fileWriter);
+        }
+    }
+     
+    public static main(String[] args){
+        FileExporter fileExporter = new FileExporter();
+        OrderExporterWriter orderExporterWriter = new OrderExporterWriter();
+        UserExporterWriter userExporterWriter = new UserExporterWriter();
+  
+        fileExporter.exportFile("order.txt", orderExporterWriter::writeContent1);
+        fileExporter.exportFile("user.txt", userExporterWriter::writeContent2);
+    }
+}
+ 
+public class OrderExportWriter {
+    protected void writeContent1(Wtriter writer) {
+        writer.write("Order");
+    }
+}
+ 
+public class UserExportWriter {
+    protected void writeContent2(Wtriter writer) {
+        writer.write("User");
+    }
+}
+```
+
+This way we can test each method unitarily and independently from each other. This allows to separate the logic from the encapsulating code.
+
+</td></tr></table>
 
 ## 8° commandment: You shall not use switch case with default
 
