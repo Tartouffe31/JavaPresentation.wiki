@@ -1088,8 +1088,27 @@ public class MoviePriceService{
 }
 ```
 
-This way we can test each method unitarily and independently from each other. This allows to separate the logic from the encapsulating code.
-
 </td></tr></table>
 
 ## 9° commandment: terminal operation are code smell
+<table><tr>
+<td>
+
+if used to accumulate data:
+
+```java
+.forEach(e -> map.put(e.id, e)) => .collect(toMap())
+.forEach(e -> adder.increment(e)) => .sum()
+.ifPresent(e -> list.add(e)) => .flatMap(Optional::stream)
+```
+
+</td>
+<td>
+but it's OK to use them for external side effects:
+
+```java
+.forEach(m -> mailSender.send(m))
+.ifPresent(e -> repo.store(e))
+```
+
+</td></tr></table>
