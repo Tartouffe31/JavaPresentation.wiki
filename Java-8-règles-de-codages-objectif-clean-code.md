@@ -947,5 +947,149 @@ This way we can test each method unitarily and independently from each other. Th
 </td></tr></table>
 
 ## 8° commandment: You shall not use switch case with default
+<table><tr>
+<td>
+
+```java
+public class Movie{
+     
+    public Enum Type{
+        REGULAR, NEW_RELEASE, CHILDREN;
+    }
+    private Type type;
+ 
+    public Movie(Type type){
+        this.type = type;
+    }
+ 
+    public int computePrice(int loanDays){
+        switch(type){
+        case REGULAR:
+            return loanDays + 1;
+        case NEW_RELEASE:
+            return loanDays * 2;
+        case CHILDREN:
+            return 5;
+        default:
+            break;
+        }
+    }
+}
+```
+
+In this case as we add enum values we need to look for all the switch to manage those new cases.
+
+</td>
+<td>
+
+```java
+public abstract class Movie{
+    public abstract int computePrice(int loanDays);
+}
+ 
+public RegularMovie extends Movie{
+    public int computePrice(int loanDays){
+        return loanDays + 1;
+    }
+}
+ 
+public NewReleaseMovie extends Movie{
+    public int computePrice(int loanDays){
+        return loanDays * 2;
+    }
+}
+ 
+public ChildrenMovie extends Movie{
+    public int computePrice(int loanDays){
+        return 5;
+    }
+}
+```
+
+With this solution we need manage the transition from swiNewReleaseMovie to RegularMovie.
+
+</td></tr></table>
+<table><tr>
+<td>
+
+```java
+public class Movie{
+     
+    public Enum Type{
+        REGULAR(loanDays -> loanDays + 1),
+        NEW_RELEASE(loanDays -> loanDays * 2),
+        CHILDREN(loanDays -> 5);
+ 
+        private Function<Integer, Integer> priceAlgo;
+ 
+        private Type(Function<Integer, Integer> priceAlgo){
+            return this.priceAlgo = priceAlgo;
+        }
+ 
+        public int computePrice(Integer loanDays){
+            return priceAlgo.apply(loanDays);
+        }
+    }
+    private Type type;
+ 
+    public Movie(Type type){
+        this.type = type;
+    }
+ 
+    public int computePrice(int loanDays){
+        type.computePrice(loanDays);
+    }
+}
+```
+
+We need to named those lambda.
+
+</td>
+<td>
+
+```java
+public class Movie{
+     
+    public Enum Type{
+        REGULAR(MoviePriceService::computeRegularPrice),
+        NEW_RELEASE(MoviePriceService::computeNewReleasePrice),
+        CHILDREN(MoviePriceService::computeChildrenPrice);
+ 
+        private Function<Integer, Integer> priceAlgo;
+ 
+        private Type(Function<Integer, Integer> priceAlgo){
+            return this.priceAlgo = priceAlgo;
+        }
+ 
+        public int computePrice(Integer loanDays){
+            return priceAlgo.apply(loanDays);
+        }
+    }
+    private Type type;
+ 
+    public Movie(Type type){
+        this.type = type;
+    }
+}
+ 
+public class MoviePriceService{
+ 
+    public static int computeRegularPrice(int loanDays){
+        return loanDays + 1;
+    }
+ 
+    public static int computeNewReleasePrice(int loanDays){
+        return loanDays * 2;
+    }
+ 
+    public static int computeChildrenPrice(int loanDays){
+        return 5;
+    }
+}
+```
+
+This way we can test each method unitarily and independently from each other. This allows to separate the logic from the encapsulating code.
+
+</td></tr></table>
 
 ## 9° commandment: terminal operation are code smell
